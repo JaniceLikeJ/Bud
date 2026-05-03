@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>불이선회 회비 입금 대장</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'나눔바른고딕','Nanum Gothic','Malgun Gothic',sans-serif;background:#eef3ea;min-height:100vh;padding:20px}
+.container{max-width:980px;margin:0 auto;background:#fff;border-radius:14px;box-shadow:0 6px 32px rgba(0,0,0,.10);overflow:hidden}
+.header{background:linear-gradient(135deg,#2E7D32 0%,#4CAF50 100%);color:#fff;padding:22px 32px 18px;display:flex;align-items:center;gap:16px}
+.header-icon{font-size:2.2rem}
+.header-text h1{font-size:1.5rem;font-weight:700;letter-spacing:-.5px}
+.header-text p{font-size:.8rem;opacity:.8;margin-top:4px}
+.tab-bar{display:flex;border-bottom:2px solid #e0e0e0;background:#fafff6}
+.tab-btn{flex:1;padding:13px 0;border:none;background:none;font-family:inherit;font-size:.88rem;font-weight:700;color:#888;cursor:pointer;transition:all .18s;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab-btn.active{color:#2E7D32;border-bottom-color:#2E7D32;background:#fff}
+.tab-btn:hover:not(.active){color:#555;background:#f5f5f5}
+.tab-content{display:none;padding:26px 32px 32px}
+.tab-content.active{display:block}
+.section-title{font-size:.88rem;font-weight:700;color:#2E7D32;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.section-title::before{content:'';display:inline-block;width:4px;height:16px;background:#4CAF50;border-radius:2px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+label{font-size:.76rem;font-weight:700;color:#33691E;letter-spacing:.3px}
+label .req{color:#c0392b;margin-left:2px}
+label .hint{font-weight:400;color:#999;font-size:.7rem;margin-left:4px}
+select,input[type=text]{padding:9px 11px;border:1.5px solid #c8d8c0;border-radius:7px;font-size:.9rem;font-family:inherit;background:#fafff6;transition:border-color .2s,box-shadow .2s;width:100%;color:#222}
+select:focus,input:focus,textarea:focus{outline:none;border-color:#4CAF50;box-shadow:0 0 0 3px rgba(76,175,80,.13)}
+.pay-btns{display:flex;gap:8px}
+.pay-btn{flex:1;padding:9px 4px;border:1.5px solid #c8d8c0;border-radius:7px;background:#fafff6;font-size:.82rem;font-family:inherit;cursor:pointer;transition:all .18s;font-weight:700;color:#666}
+.pay-btn:hover{border-color:#4CAF50}
+.pay-btn.sel-bank{background:#e3f2fd;border-color:#1565C0;color:#1565C0}
+.pay-btn.sel-cash{background:#f5f5f5;border-color:#333;color:#000}
+.month-row{display:flex;gap:5px;flex-wrap:wrap}
+.mo-btn{padding:6px 13px;border:1.5px solid #c8d8c0;border-radius:6px;background:#fafff6;font-size:.79rem;font-weight:700;cursor:pointer;color:#555;font-family:inherit;transition:all .15s}
+.mo-btn:hover{border-color:#4CAF50}
+.mo-btn.active{background:#4CAF50;border-color:#2E7D32;color:#fff}
+.amt-prev{font-size:.75rem;margin-top:3px;min-height:15px;font-weight:700}
+.prev-blue{color:#0070C0}.prev-black{color:#000}.prev-gray{color:#999}
+.btn-row{display:flex;gap:10px;margin-top:20px}
+.btn-add{flex:1;padding:12px;background:linear-gradient(135deg,#2E7D32,#4CAF50);color:#fff;border:none;border-radius:8px;font-size:.95rem;font-weight:700;font-family:inherit;cursor:pointer;transition:opacity .2s}
+.btn-add:hover{opacity:.88}
+.btn-add.blue{background:linear-gradient(135deg,#0277BD,#0288D1)}
+.btn-clear{padding:12px 20px;background:#f5f5f5;color:#555;border:1.5px solid #ddd;border-radius:8px;font-size:.85rem;font-weight:600;font-family:inherit;cursor:pointer}
+.btn-clear:hover{background:#eee}
+.new-banner{background:linear-gradient(135deg,#0277BD,#0288D1);color:#fff;border-radius:9px;padding:12px 18px;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.new-banner .nb-icon{font-size:1.4rem}
+.new-banner .nb-text{font-size:.83rem;line-height:1.55}
+.new-banner strong{font-size:.93rem}
+.ledger-topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.count-badge{background:#e8f5e0;color:#2E7D32;padding:3px 13px;border-radius:99px;font-size:.78rem;font-weight:700}
+.export-btns{display:flex;gap:8px}
+.btn-export{padding:8px 14px;background:#1565C0;color:#fff;border:none;border-radius:7px;font-size:.8rem;font-weight:700;font-family:inherit;cursor:pointer}
+.btn-export:hover{background:#0d47a1}
+.btn-export2{padding:8px 14px;background:#2E7D32;color:#fff;border:none;border-radius:7px;font-size:.8rem;font-weight:700;font-family:inherit;cursor:pointer}
+.btn-export2:hover{background:#1B5E20}
+.summary-bar{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:14px}
+.s-card{background:#f8faf5;border:1px solid #d8e8d0;border-radius:8px;padding:9px 6px;text-align:center}
+.s-card .sl{font-size:.67rem;color:#6a8a5a;font-weight:600}
+.s-card .sv{font-size:.92rem;font-weight:700;color:#2E7D32;margin-top:3px}
+.s-card.blue .sv{color:#0070C0}
+.s-card.black .sv{color:#000}
+.s-card.red .sv{color:#c0392b}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.78rem;min-width:750px}
+thead tr{background:#2E7D32;color:#fff}
+thead th{padding:9px 6px;text-align:center;font-weight:600;font-size:.74rem;border:1px solid #1B5E20;white-space:nowrap}
+tbody tr:nth-child(even){background:#f7fbf4}
+tbody tr:hover{background:#eef6e8}
+tbody td{padding:7px 5px;border:1px solid #dde8d5;text-align:center;vertical-align:middle}
+.td-name{font-weight:700;color:#1B5E20;text-align:left;padding-left:9px}
+.td-new{font-weight:700;color:#0277BD;text-align:left;padding-left:9px}
+.td-blue{color:#0070C0;font-weight:700}
+.td-black{color:#000;font-weight:700}
+.td-att-y{color:#27ae60;font-weight:700}
+.td-att-n{color:#c0392b;font-weight:700}
+.badge-new{background:#e3f2fd;color:#0277BD;padding:2px 6px;border-radius:99px;font-size:.7rem;font-weight:700}
+.btn-del{background:none;border:none;color:#c0392b;cursor:pointer;font-size:.95rem;padding:2px 5px;border-radius:4px}
+.btn-del:hover{background:#fde8e8}
+.empty-state{text-align:center;padding:44px;color:#bbb;font-size:.88rem}
+.empty-state .ei{font-size:2.4rem;margin-bottom:8px}
+.toast{position:fixed;bottom:24px;right:24px;background:#333;color:#fff;padding:12px 20px;border-radius:8px;font-size:.85rem;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,.25);opacity:0;transform:translateY(10px);transition:all .3s;z-index:9999;max-width:300px;line-height:1.5}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.ok{background:#27ae60}
+.toast.err{background:#c0392b}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}.summary-bar{grid-template-columns:repeat(3,1fr)}body{padding:10px}.tab-content{padding:18px 14px}}
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <div class="header-icon">🪷</div>
+  <div class="header-text">
+    <h1>불이선회 회비 입금 대장</h1>
+    <p>2026년 · 회비 입력 및 관리 시스템 (4월~12월)</p>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('existing',this)">기존회원</button>
+  <button class="tab-btn" onclick="switchTab('newmem',this)">🆕 신규회원</button>
+  <button class="tab-btn" onclick="switchTab('ledger',this)">📋 전체 입금 내역</button>
+  <button class="tab-btn" onclick="switchTab('jungsan',this)">🧾 정산서</button>
+</div>
+
+<!-- ══════════ TAB 1: 기존회원 ══════════ -->
+<div class="tab-content active" id="tab-existing">
+  <div class="section-title">기존회원 회비 입력</div>
+  <div class="form-grid">
+
+    <div class="form-group">
+      <label>법명 <span class="req">*</span></label>
+      <select id="e-name"><option value="">-- 법명 선택 --</option></select>
+    </div>
+
+    <div class="form-group">
+      <label>선회 월 <span class="req">*</span></label>
+      <div class="month-row" id="e-months"></div>
+    </div>
+
+    <div class="form-group">
+      <label>선회 참석 <span class="req">*</span></label>
+      <select id="e-attend">
+        <option value="">-- 선택 --</option>
+        <option value="참석">참석</option>
+        <option value="불참">불참</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+    </div>
+
+    <div class="form-group">
+      <label>① 월 동참비 <span class="req">*</span></label>
+      <select id="e-monthly" onchange="previewSel(this,'e')">
+        <option value="">-- 선택 --</option>
+        <option value="50000_현금">50,000원_현금</option>
+        <option value="50000_통장">50,000원_통장</option>
+        <option value="연납함">연납함</option>
+      </select>
+      <div class="amt-prev" id="e-prev-monthly"></div>
+    </div>
+
+    <div class="form-group">
+      <label>③ 임원 연회비</label>
+      <select id="e-exec" onchange="previewSel(this,'e')">
+        <option value="">-- 선택 --</option>
+        <option value="300000_현금">300,000원_현금</option>
+        <option value="300000_통장">300,000원_통장</option>
+        <option value="500000_현금">500,000원_현금</option>
+        <option value="500000_통장">500,000원_통장</option>
+        <option value="1000000_현금">1,000,000원_현금</option>
+        <option value="1000000_통장">1,000,000원_통장</option>
+      </select>
+      <div class="amt-prev" id="e-prev-exec"></div>
+    </div>
+
+    <div class="form-group">
+      <label>② 연회비 <span class="req">*</span></label>
+      <select id="e-annual" onchange="previewSel(this,'e')">
+        <option value="">-- 선택 --</option>
+        <option value="100000_현금">100,000원_현금</option>
+        <option value="100000_통장">100,000원_통장</option>
+        <option value="기 납부함">기 납부함</option>
+        <option value="미납중">미납중</option>
+      </select>
+      <div class="amt-prev" id="e-prev-annual"></div>
+    </div>
+
+    <div class="form-group">
+      <label>④ 전월 미납금</label>
+      <select id="e-overdue" onchange="previewSel(this,'e')">
+        <option value="">-- 선택 --</option>
+        <option value="50000_현금">50,000원_현금</option>
+        <option value="50000_통장">50,000원_통장</option>
+      </select>
+      <div class="amt-prev" id="e-prev-overdue"></div>
+    </div>
+
+    <div class="form-group">
+      <label>비고</label>
+      <input type="text" id="e-note" placeholder="특이사항 또는 메모를 입력하세요" maxlength="100">
+    </div>
+
+    <div class="form-group">
+      <label>⑤ 기타 금액 <span class="hint">(직접 입력)</span></label>
+      <div style="position:relative">
+        <input type="number" id="e-extra" min="0" step="1000" placeholder="금액 직접 입력"
+          style="padding:9px 36px 9px 11px;border:1.5px solid #c8d8c0;border-radius:7px;font-size:.9rem;font-family:inherit;background:#fafff6;width:100%;color:#222"
+          oninput="previewExtra()">
+        <span style="position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:.75rem;color:#aaa;pointer-events:none">원</span>
+      </div>
+      <div class="amt-prev" id="e-prev-extra"></div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-add" onclick="addExisting()">＋ 입력 추가</button>
+    <button class="btn-add" style="background:linear-gradient(135deg,#1565C0,#1976D2)" onclick="saveExisting()">💾 저장</button>
+    <button class="btn-clear" onclick="clearForm('e')">초기화</button>
+  </div>
+</div>
+
+<!-- ══════════ TAB 2: 신규회원 ══════════ -->
+<div class="tab-content" id="tab-newmem">
+  <div class="new-banner">
+    <div class="nb-icon">🆕</div>
+    <div class="nb-text">
+      <strong>신규회원 입력</strong><br>
+      이번 선회에 처음 참석하는 회원을 등록합니다.<br>
+      입력 후 <b>「신규회원 CSV」</b> 다운로드 → 엑셀 동참자 목록 하단에 붙여넣기 하세요.
+    </div>
+  </div>
+  <div class="section-title">신규회원 정보 입력</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 22px">
+
+    <!-- 왼쪽: 순서대로 세로 배치 -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+
+      <div class="form-group">
+        <label>법명 <span class="req">*</span></label>
+        <input type="text" id="n-name" placeholder="법명 직접 입력">
+      </div>
+
+      <div class="form-group">
+        <label>성명 <span class="req">*</span></label>
+        <input type="text" id="n-realname" placeholder="성명 입력">
+      </div>
+
+      <div class="form-group">
+        <label>지역 <span class="req">*</span></label>
+        <input type="text" id="n-region" placeholder="예: 부산, 서울">
+      </div>
+
+      <div class="form-group">
+        <label>선회 참석 <span class="req">*</span></label>
+        <select id="n-attend">
+          <option value="">-- 선택 --</option>
+          <option value="참석">참석</option>
+          <option value="불참">불참</option>
+        </select>
+      </div>
+
+      <div style="height:14px"></div>
+
+      <div class="form-group">
+        <label>① 월 동참비 <span class="req">*</span></label>
+        <select id="n-monthly" onchange="previewSel(this,'n')">
+          <option value="">-- 선택 --</option>
+          <option value="50000_현금">50,000원_현금</option>
+          <option value="50000_통장">50,000원_통장</option>
+        </select>
+        <div class="amt-prev" id="n-prev-monthly"></div>
+      </div>
+
+      <div class="form-group">
+        <label>② 연회비</label>
+        <select id="n-annual" onchange="previewSel(this,'n')">
+          <option value="">-- 선택 --</option>
+          <option value="100000_현금">100,000원_현금</option>
+          <option value="100000_통장">100,000원_통장</option>
+        </select>
+        <div class="amt-prev" id="n-prev-annual"></div>
+      </div>
+
+    </div>
+
+    <!-- 오른쪽: 선회월 + 비고(textarea) -->
+    <div style="display:flex;flex-direction:column;gap:12px">
+
+      <div class="form-group">
+        <label>선회 월 <span class="req">*</span></label>
+        <div class="month-row" id="n-months"></div>
+      </div>
+
+      <div class="form-group" style="flex:1;display:flex;flex-direction:column">
+        <label>비고</label>
+        <textarea id="n-note" placeholder="특이사항 또는 메모를 여러 줄로 입력하세요" maxlength="300"
+          style="flex:1;min-height:160px;padding:9px 11px;border:1.5px solid #c8d8c0;border-radius:7px;
+          font-size:.88rem;font-family:inherit;background:#fafff6;resize:vertical;line-height:1.6;
+          transition:border-color .2s;"></textarea>
+      </div>
+
+    </div>
+
+  </div>
+  <div class="btn-row">
+    <button class="btn-add blue" onclick="addNew()">🆕 신규회원 추가</button>
+    <button class="btn-clear" onclick="clearForm('n')">초기화</button>
+  </div>
+</div>
+
+<!-- ══════════ TAB 3: 전체 내역 ══════════ -->
+<div class="tab-content" id="tab-ledger">
+  <div class="ledger-topbar">
+    <div class="section-title" style="margin-bottom:0">전체 입금 내역</div>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <select id="month-filter" onchange="renderTable()" style="padding:7px 12px;border:1.5px solid #c8d8c0;border-radius:7px;font-size:.82rem;font-family:inherit;background:#fafff6;color:#2E7D32;font-weight:700;cursor:pointer">
+        <option value="0">📅 전체 월</option>
+        <option value="4">4월</option>
+        <option value="5">5월</option>
+        <option value="6">6월</option>
+        <option value="7">7월</option>
+        <option value="8">8월</option>
+        <option value="9">9월</option>
+        <option value="10">10월</option>
+        <option value="11">11월</option>
+        <option value="12">12월</option>
+      </select>
+      <span class="count-badge" id="lcount">0건</span>
+      <div class="export-btns">
+        <button class="btn-export" onclick="exportCSV()">📥 전체 CSV</button>
+        <button class="btn-export2" onclick="exportNewCSV()">🆕 신규회원 CSV</button>
+        <button onclick="exportResultXLSX()" style="padding:8px 14px;background:#7B1FA2;color:#fff;border:none;border-radius:7px;font-size:.8rem;font-weight:700;font-family:inherit;cursor:pointer">📊 결과 엑셀</button>
+      </div>
+    </div>
+  </div>
+  <div class="summary-bar">
+    <div class="s-card"><div class="sl">총 건수</div><div class="sv" id="sc-total">0건</div></div>
+    <div class="s-card blue"><div class="sl">통장입금 합계</div><div class="sv" id="sc-bank">0원</div></div>
+    <div class="s-card black"><div class="sl">현금 합계</div><div class="sv" id="sc-cash">0원</div></div>
+    <div class="s-card"><div class="sl">연회비 합계</div><div class="sv" id="sc-annual">0원</div></div>
+    <div class="s-card"><div class="sl">임원연회비 합계</div><div class="sv" id="sc-exec">0원</div></div>
+    <div class="s-card red"><div class="sl">전월 미납금 합계</div><div class="sv" id="sc-overdue">0원</div></div>
+  </div>
+  <div class="table-wrap" id="tbl-wrap">
+    <div class="empty-state"><div class="ei">🪷</div><div>입력된 내역이 없습니다.</div></div>
+    <div id="detail-sections" style="padding:4px 0 8px"></div>
+</div>
+</div>
+
+<!-- ══════════ TAB 4: 정산서 ══════════ -->
+<div class="tab-content" id="tab-jungsan">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+    <div class="section-title" style="margin-bottom:0">🧾 정산서</div>
+    <div style="display:flex;gap:8px">
+      <button onclick="exportJungsan()" style="padding:8px 16px;background:#2E7D32;color:#fff;border:none;border-radius:7px;font-size:.82rem;font-weight:700;font-family:inherit;cursor:pointer">📥 정산서 엑셀 다운로드</button>
+      <button onclick="printJungsan()" style="padding:8px 16px;background:#555;color:#fff;border:none;border-radius:7px;font-size:.82rem;font-weight:700;font-family:inherit;cursor:pointer">🖨️ 인쇄</button>
+    </div>
+  </div>
+  <div id="jungsan-body" style="background:#fff;border:1px solid #dde8d5;border-radius:10px;padding:28px 32px;font-family:'나눔바른고딕','Malgun Gothic',sans-serif">
+    <div style="color:#bbb;text-align:center;padding:40px;font-size:.9rem">
+      입금 내역을 입력한 후 이 탭을 열면 정산서가 자동 생성됩니다.
+    </div>
+  </div>
+</div>
+
+</div>
+<div class="toast"" id="toast"></div>
+
+<script>
+// ── 법명 목록 ──────────────────────────────────────
+const MEMBERS_MAIN = [
+  "감로화","고경화","관도/회장","관음정","관음행","금강","금강심","난야행","능인성","대길심",
+  "대덕화","대보타","대연","대원해","대음향","명빈","묘덕","묘련화","묘진화","무등등",
+  "무량심/부산","무량심/대구","무변행","무생화","문수행","백결","법공","법선행","보경심",
+  "보덕심/대구","보덕심/서울","보덕화","보현행","보현화","본각","본제/고문","선명화",
+  "선재화","성불도","성불화","성현덕","수선행","심행","여의주","여진/부회장","연화성",
+  "연화심","연화향/부산","연화향/포항","영묘화","우성","원각향","원불화","원지행","월인성",
+  "의당","의명","자비성","자비심","자장심","자재성","적명심","정혜심","제송","지견행",
+  "진여행","청운심","함월","해운법","해인","혜공","화엄행","효천/명예고문"
+];
+
+const MEMBERS_DATA = [{"name": "감로화", "display": "감로화", "realname": "이자연", "label": "감로화(이자연)"}, {"name": "고경화", "display": "고경화", "realname": "정혜단", "label": "고경화(정혜단)"}, {"name": "관도/회장", "display": "관도/회장", "realname": "김준현", "label": "관도/회장(김준현)"}, {"name": "관음정", "display": "관음정", "realname": "성춘자", "label": "관음정(성춘자)"}, {"name": "관음행", "display": "관음행", "realname": "천준희", "label": "관음행(천준희)"}, {"name": "금강", "display": "금강", "realname": "서원익", "label": "금강(서원익)"}, {"name": "금강심", "display": "금강심", "realname": "백금선", "label": "금강심(백금선)"}, {"name": "난야행", "display": "난야행", "realname": "이영숙", "label": "난야행(이영숙)"}, {"name": "능인성", "display": "능인성", "realname": "김영희", "label": "능인성(김영희)"}, {"name": "대길심", "display": "대길심", "realname": "신정애", "label": "대길심(신정애)"}, {"name": "대덕화", "display": "대덕화", "realname": "황순덕", "label": "대덕화(황순덕)"}, {"name": "대보타", "display": "대보타", "realname": "김정윤", "label": "대보타(김정윤)"}, {"name": "대연", "display": "대연", "realname": "김준홍", "label": "대연(김준홍)"}, {"name": "대원해", "display": "대원해", "realname": "김정숙", "label": "대원해(김정숙)"}, {"name": "대음향", "display": "대음향", "realname": "최효선", "label": "대음향(최효선)"}, {"name": "명빈", "display": "명빈", "realname": "심규희", "label": "명빈(심규희)"}, {"name": "묘덕", "display": "묘덕", "realname": "김순자", "label": "묘덕(김순자)"}, {"name": "묘련화", "display": "묘련화", "realname": "제선미", "label": "묘련화(제선미)"}, {"name": "묘진화", "display": "묘진화", "realname": "장은원", "label": "묘진화(장은원)"}, {"name": "무등등", "display": "무등등", "realname": "한묘희", "label": "무등등(한묘희)"}, {"name": "무량심", "display": "무량심/부산", "realname": "박정숙", "label": "무량심/부산(박정숙)"}, {"name": "무량심", "display": "무량심/대구", "realname": "이미숙", "label": "무량심/대구(이미숙)"}, {"name": "무변행", "display": "무변행", "realname": "김귀자", "label": "무변행(김귀자)"}, {"name": "무생화", "display": "무생화", "realname": "황숙희", "label": "무생화(황숙희)"}, {"name": "문수행", "display": "문수행", "realname": "박형주", "label": "문수행(박형주)"}, {"name": "백결", "display": "백결", "realname": "김천수", "label": "백결(김천수)"}, {"name": "법공", "display": "법공", "realname": "서장원", "label": "법공(서장원)"}, {"name": "법선행", "display": "법선행", "realname": "우정임", "label": "법선행(우정임)"}, {"name": "보경심", "display": "보경심", "realname": "조병렬", "label": "보경심(조병렬)"}, {"name": "보덕심", "display": "보덕심/대구", "realname": "김옥분", "label": "보덕심/대구(김옥분)"}, {"name": "보덕심", "display": "보덕심/서울", "realname": "김정숙", "label": "보덕심/서울(김정숙)"}, {"name": "보덕화", "display": "보덕화", "realname": "강종순", "label": "보덕화(강종순)"}, {"name": "보현행", "display": "보현행", "realname": "이명숙", "label": "보현행(이명숙)"}, {"name": "보현화", "display": "보현화", "realname": "김현주", "label": "보현화(김현주)"}, {"name": "본각", "display": "본각", "realname": "박인규", "label": "본각(박인규)"}, {"name": "본제/고문", "display": "본제/고문", "realname": "권숙철", "label": "본제/고문(권숙철)"}, {"name": "선명화", "display": "선명화", "realname": "조란조", "label": "선명화(조란조)"}, {"name": "선재화", "display": "선재화", "realname": "홍경순", "label": "선재화(홍경순)"}, {"name": "성불도", "display": "성불도", "realname": "박성문", "label": "성불도(박성문)"}, {"name": "성불화", "display": "성불화", "realname": "성은영", "label": "성불화(성은영)"}, {"name": "성현덕", "display": "성현덕", "realname": "김정자", "label": "성현덕(김정자)"}, {"name": "수선행", "display": "수선행", "realname": "석은숙", "label": "수선행(석은숙)"}, {"name": "심행", "display": "심행", "realname": "강진희", "label": "심행(강진희)"}, {"name": "여의주", "display": "여의주", "realname": "김서현", "label": "여의주(김서현)"}, {"name": "여진/부회장", "display": "여진/부회장", "realname": "김흥주", "label": "여진/부회장(김흥주)"}, {"name": "연화성", "display": "연화성", "realname": "김혜정", "label": "연화성(김혜정)"}, {"name": "연화심", "display": "연화심", "realname": "서은정", "label": "연화심(서은정)"}, {"name": "연화향", "display": "연화향/부산", "realname": "신영희", "label": "연화향/부산(신영희)"}, {"name": "연화향", "display": "연화향/포항", "realname": "최영란", "label": "연화향/포항(최영란)"}, {"name": "영묘화", "display": "영묘화", "realname": "정경자", "label": "영묘화(정경자)"}, {"name": "우성", "display": "우성", "realname": "이정억", "label": "우성(이정억)"}, {"name": "원각향", "display": "원각향", "realname": "김정근", "label": "원각향(김정근)"}, {"name": "원불화", "display": "원불화", "realname": "황희상", "label": "원불화(황희상)"}, {"name": "원지행", "display": "원지행", "realname": "최은영", "label": "원지행(최은영)"}, {"name": "월인성", "display": "월인성", "realname": "최제숙", "label": "월인성(최제숙)"}, {"name": "의당", "display": "의당", "realname": "이혜숙", "label": "의당(이혜숙)"}, {"name": "의명", "display": "의명", "realname": "원달연", "label": "의명(원달연)"}, {"name": "자비성", "display": "자비성", "realname": "정미은", "label": "자비성(정미은)"}, {"name": "자비심", "display": "자비심", "realname": "장선효", "label": "자비심(장선효)"}, {"name": "자장심", "display": "자장심", "realname": "윤정순", "label": "자장심(윤정순)"}, {"name": "자재성", "display": "자재성", "realname": "김정미", "label": "자재성(김정미)"}, {"name": "적명심", "display": "적명심", "realname": "차영실", "label": "적명심(차영실)"}, {"name": "정혜심", "display": "정혜심", "realname": "권미화", "label": "정혜심(권미화)"}, {"name": "제송", "display": "제송", "realname": "박경일", "label": "제송(박경일)"}, {"name": "지견행", "display": "지견행", "realname": "서은선", "label": "지견행(서은선)"}, {"name": "진여행", "display": "진여행", "realname": "민경희", "label": "진여행(민경희)"}, {"name": "청운심", "display": "청운심", "realname": "박송하", "label": "청운심(박송하)"}, {"name": "함월", "display": "함월", "realname": "김주환", "label": "함월(김주환)"}, {"name": "해운법", "display": "해운법", "realname": "한광원", "label": "해운법(한광원)"}, {"name": "해인", "display": "해인", "realname": "이복녀", "label": "해인(이복녀)"}, {"name": "혜공", "display": "혜공", "realname": "최원묵", "label": "혜공(최원묵)"}, {"name": "화엄행", "display": "화엄행", "realname": "김혜라", "label": "화엄행(김혜라)"}, {"name": "효천/명예고문", "display": "효천/명예고문", "realname": "박태순", "label": "효천/명예고문(박태순)"}];
+const eSel=document.getElementById('e-name');
+MEMBERS_DATA.forEach(m=>{
+  const o=document.createElement('option');
+  o.value=m.display;
+  o.dataset.name=m.name;
+  o.textContent=m.label;
+  eSel.appendChild(o);
+});
+
+// ── 월 탭 생성 ──────────────────────────────────────
+let eMonth=4, nMonth=4;
+function buildMonthTabs(containerId, setter, init){
+  const c=document.getElementById(containerId);
+  for(let m=4;m<=12;m++){
+    const b=document.createElement('button');
+    b.className='mo-btn'+(m===init?' active':'');
+    b.dataset.m=m; b.textContent=m+'월';
+    b.onclick=()=>{c.querySelectorAll('.mo-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');setter(m);};
+    c.appendChild(b);
+  }
+}
+buildMonthTabs('e-months', m=>eMonth=m, 4);
+buildMonthTabs('n-months', m=>nMonth=m, 4);
+
+// ── 탭 전환 ──────────────────────────────────────────
+function switchTab(id, btn){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='ledger') renderTable();
+  if(id==='jungsan') renderJungsan();
+}
+
+// ── 납부유형 ──────────────────────────────────────────
+let ePayType=null, nPayType=null;
+function setPayType(p, type){
+  if(p==='e') ePayType=type; else nPayType=type;
+  ['bank','cash'].forEach(t=>{
+    const b=document.getElementById(`${p}-pay-${t}`);
+    b.className='pay-btn'+(type===t?(t==='bank'?' sel-bank':' sel-cash'):'');
+  });
+  refreshPreviews(p);
+}
+function refreshPreviews(p){
+  ['monthly','annual','exec','overdue'].forEach(f=>{
+    const sel=document.getElementById(`${p}-${f}`);
+    if(sel) updatePreview(sel.value, `${p}-prev-${f}`, p==='e'?ePayType:nPayType);
+  });
+}
+function previewSel(sel, p){
+  const field=sel.id.replace(p+'-','');
+  updatePreview(sel.value, `${p}-prev-${field}`, p==='e'?ePayType:nPayType);
+}
+function updatePreview(val, prevId, payType){
+  const prev=document.getElementById(prevId); if(!prev) return;
+  if(val==='연납함'){prev.className='amt-prev prev-gray';prev.textContent='📋 연납함';return;}
+  if(val==='기 납부함'){prev.className='amt-prev prev-gray';prev.textContent='✅ 기 납부함';return;}
+  if(val==='미납중'){prev.className='amt-prev';prev.style.color='#c0392b';prev.textContent='⚠️ 미납중';return;}
+  if(val&&val.endsWith('_통장')){
+    const n=parseInt(val)||0;const amt=n.toLocaleString('ko-KR')+'원';
+    prev.className='amt-prev prev-blue';prev.textContent='🏧 '+amt+' (통장입금)';return;
+  }
+  if(val&&val.endsWith('_현금')){
+    const n=parseInt(val)||0;const amt=n.toLocaleString('ko-KR')+'원';
+    prev.className='amt-prev prev-black';prev.textContent='🪙 '+amt+' (현금)';return;
+  }
+  const n=parseInt(val)||0;
+  if(!n){prev.textContent='';return;}
+  const amt=n.toLocaleString('ko-KR')+'원';
+  if(payType==='bank'){prev.className='amt-prev prev-blue';prev.textContent='🏧 '+amt+' (통장입금)';}
+  else if(payType==='cash'){prev.className='amt-prev prev-black';prev.textContent='🪙 '+amt+' (현금)';}
+  else{prev.className='amt-prev prev-gray';prev.textContent=amt;}
+}
+
+// ── State ────────────────────────────────────────────
+let entries=[];
+
+// ── 기존회원 추가 ─────────────────────────────────────
+
+function saveExisting(){
+  addExisting();
+  if(entries.length>0){
+    switchTab('ledger', document.querySelectorAll('.tab-btn')[2]);
+    toast('저장 완료! 내역 탭으로 이동했습니다.','ok');
+  }
+}
+
+function previewExtra(){
+  const val=parseInt(document.getElementById('e-extra').value)||0;
+  const prev=document.getElementById('e-prev-extra');
+  if(!val){prev.textContent='';return;}
+  prev.className='amt-prev prev-gray';
+  prev.textContent=val.toLocaleString('ko-KR')+'원 (기타)';
+}
+
+function addExisting(){
+  const eNameSel=document.getElementById('e-name');
+  const name=eNameSel.value;  // display값 (법명/지역)
+  const pureName=eNameSel.options[eNameSel.selectedIndex]?.dataset?.name||name; // 순수 법명
+  const attend=document.getElementById('e-attend').value;
+  const monthlyRaw=document.getElementById('e-monthly').value;const monthly=parseInt(monthlyRaw)||0;const monthlyLabel=monthlyRaw==='연납함'?'연납함':null;
+  const annualRaw=document.getElementById('e-annual').value;const annual=parseInt(annualRaw)||0;const annualLabel=annualRaw==='기 납부함'||annualRaw==='미납중'?annualRaw:null;const annualType=annualRaw.endsWith('_통장')?'bank':annualRaw.endsWith('_현금')?'cash':null;
+  const execRaw=document.getElementById('e-exec').value;const exec=parseInt(execRaw)||0;const execType=execRaw.endsWith('_통장')?'bank':execRaw.endsWith('_현금')?'cash':null;
+  const overdue=parseInt(document.getElementById('e-overdue').value)||0;
+  const extra=parseInt(document.getElementById('e-extra').value)||0;
+  const note=document.getElementById('e-note').value.trim();
+  if(!name){toast('법명을 선택해 주세요.','err');return;}
+  if(!attend){toast('선회 참석 여부를 선택해 주세요.','err');return;}
+  if(!monthly&&!monthlyLabel){toast('월 동참비를 선택해 주세요.','err');return;}
+  if(!annual&&!annualLabel){toast('연회비를 선택해 주세요.','err');return;}
+
+  entries.push({id:Date.now(),isNew:false,name,pureName,month:eMonth,attend,payType:ePayType,monthly,monthlyLabel,annual,annualRaw:document.getElementById('e-annual').value,annualLabel,annualType,exec,execType,overdue,extra,note});
+  updateCount();
+  toast(`${name} (${eMonth}월) 입력 완료!`,'ok');
+  clearForm('e');
+}
+
+// ── 신규회원 추가 ─────────────────────────────────────
+function addNew(){
+  const name=document.getElementById('n-name').value.trim();
+  const real=document.getElementById('n-realname').value.trim();
+  const region=document.getElementById('n-region').value.trim();
+  const attend=document.getElementById('n-attend').value;
+  const monthly=parseInt(document.getElementById('n-monthly').value)||0;
+  const annualRaw=document.getElementById('n-annual').value;const annual=parseInt(annualRaw)||0;const annualType=annualRaw.endsWith('_통장')?'bank':annualRaw.endsWith('_현금')?'cash':null;
+  const note=document.getElementById('n-note').value.trim();
+  if(!name){toast('법명을 입력해 주세요.','err');return;}
+  if(!real){toast('성명을 입력해 주세요.','err');return;}
+  if(!region){toast('지역을 입력해 주세요.','err');return;}
+  if(!attend){toast('선회 참석 여부를 선택해 주세요.','err');return;}
+  if(!monthly){toast('월 동참비를 선택해 주세요.','err');return;}
+  entries.push({id:Date.now(),isNew:true,name,pureName:name,realname:real,region,month:nMonth,attend,payType:nPayType,monthly,monthly,annual,annualRaw:document.getElementById('n-annual').value,annualType,exec:0,overdue:0,note});
+  updateCount();
+  toast(`신규회원 "${name}" 추가 완료!`,'ok');
+  clearForm('n');
+}
+
+function removeEntry(id){entries=entries.filter(e=>e.id!==id);updateCount();renderTable();}
+
+function clearForm(p){
+  if(p==='e'){
+    document.getElementById('e-name').value='';
+    document.getElementById('e-attend').value='';
+    ['e-monthly','e-annual','e-exec','e-overdue'].forEach(id=>{
+      document.getElementById(id).value='';
+      document.getElementById(id.replace('e-','e-prev-')).textContent='';
+    });
+    document.getElementById('e-extra').value='';
+    document.getElementById('e-prev-extra').textContent='';
+    document.getElementById('e-note').value='';
+    ePayType=null;
+  } else {
+    document.getElementById('n-name').value='';
+    document.getElementById('n-realname').value='';
+    document.getElementById('n-region').value='';
+    ['n-monthly','n-annual'].forEach(id=>{
+      const el=document.getElementById(id);if(el)el.selectedIndex=0;
+      const p2=document.getElementById(id.replace('n-','n-prev-'));if(p2)p2.textContent='';
+    });
+    document.getElementById('n-note').value='';
+    document.getElementById('n-attend').value='';
+    nPayType=null;
+  }
+}
+
+function updateCount(){
+  document.getElementById('lcount').textContent=entries.length+'건';
+  updateSummary();
+  if(document.getElementById('tab-ledger').classList.contains('active')){renderTable();}
+}
+
+function renderTable(){
+  const wrap=document.getElementById('tbl-wrap');
+  const filterMonth=parseInt(document.getElementById('month-filter')?.value||0);
+  const filtered=filterMonth?entries.filter(e=>e.month===filterMonth):entries;
+  document.getElementById('lcount').textContent=filtered.length+'건';
+  renderSections(filtered);
+  if(!filtered.length){wrap.innerHTML='<div class="empty-state"><div class="ei">🪷</div><div>입력된 내역이 없습니다.</div></div>';return;}
+  let html=`<table><thead><tr>
+    <th>구분</th><th>월</th><th>법명</th><th>성명</th><th>지역</th><th>참석</th>
+    <th>납부유형</th><th>①월동참비</th><th>②연회비</th><th>③임원연회비</th><th>④전월미납</th><th>⑤기타</th><th>비고</th><th>삭제</th>
+  </tr></thead><tbody>`;
+  filtered.forEach(e=>{
+    const isBank=e.payType==='bank',isCash=e.payType==='cash';
+    const ac=e.attend==='참석'?'td-att-y':e.attend==='불참'?'td-att-n':'';
+    const mc=isBank?'td-blue':isCash?'td-black':'';
+    const payLbl=isBank?'<span style="color:#0070C0;font-weight:700">🏧 통장</span>':isCash?'<span style="font-weight:700">🪙 현금</span>':'-';
+    const badge=e.isNew?'<span class="badge-new">신규</span>':'기존';
+    const nc=e.isNew?'td-new':'td-name';
+    html+=`<tr>
+      <td>${badge}</td><td>${e.month}월</td>
+      <td class="${nc}">${e.pureName||e.name}</td>
+      <td>${e.realname||'-'}</td><td>${e.region||'-'}</td>
+      <td class="${ac}">${e.attend||'-'}</td><td>${payLbl}</td>
+      <td class="${String(e.monthly).endsWith('_통장')||String(e.monthly).endsWith('_현금')?(String(e.monthly).endsWith('_통장')?'td-blue':'td-black'):mc}">${e.monthlyLabel?e.monthlyLabel:e.monthly?(parseInt(e.monthly)||0).toLocaleString('ko-KR'):'-'}</td>
+      <td class="${e.annualType==='bank'?'td-blue':e.annualType==='cash'?'td-black':mc}">${e.annualLabel?e.annualLabel:e.annual?e.annual.toLocaleString('ko-KR'):'-'}</td>
+      <td class="${e.execType==='bank'?'td-blue':e.execType==='cash'?'td-black':mc}">${e.exec?e.exec.toLocaleString('ko-KR'):'-'}</td>
+      <td class="${String(e.overdue).endsWith('_통장')||String(e.overdue).endsWith('_현금')?(String(e.overdue).endsWith('_통장')?'td-blue':'td-black'):mc}">${e.overdue?(parseInt(e.overdue)||0).toLocaleString('ko-KR'):'-'}</td>
+      <td>${e.extra?e.extra.toLocaleString('ko-KR'):'-'}</td>
+      <td style="text-align:left;font-size:.73rem;color:#555;max-width:120px">${e.note||'-'}</td>
+      <td><button class="btn-del" onclick="removeEntry(${e.id})">🗑</button></td>
+    </tr>`;
+  });
+  html+='</tbody></table>';
+  wrap.innerHTML=html;
+}
+
+
+function fmt(n){return n?n.toLocaleString('ko-KR')+'원':'0원';}
+function purify(nameStr){return (nameStr||'').replace(/\(.*?\)/g,'').trim();}
+
+function renderSections(filtered){
+  const sec=document.getElementById('detail-sections');
+  if(!sec) return;
+
+  // ── 2) 선회 동참 회원 ──────────────────────────
+  const attendees=[...new Map(
+    filtered.filter(e=>e.attend==='참석').map(e=>[e.pureName||e.name, dispName(e)])
+  ).values()].sort((a,b)=>a.localeCompare(b,'ko'));
+
+  // ── 3) 임원 연회비 ──────────────────────────────
+  const execList=filtered.filter(e=>parseInt(e.exec)>0)
+    .map(e=>({name:e.pureName||e.name, amt:parseInt(e.exec)||0}))
+    .sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  const execTotal=execList.reduce((s,x)=>s+x.amt,0);
+
+  // ── 4) 회원 연회비 ──────────────────────────────
+  const annualCash=filtered.filter(e=>e.annualRaw==='100000_현금'||String(e.annual)===String(100000)&&e.annualType==='cash')
+    .map(e=>e.pureName||e.name).sort((a,b)=>a.localeCompare(b,'ko'));
+  const annualBank=filtered.filter(e=>e.annualRaw==='100000_통장'||String(e.annual)===String(100000)&&e.annualType==='bank')
+    .map(e=>e.pureName||e.name).sort((a,b)=>a.localeCompare(b,'ko'));
+
+  // annualType 기반으로 다시 필터
+  const ac2=filtered.filter(e=>parseInt(e.annual)===100000&&e.annualType==='cash')
+    .map(e=>dispName(e)).sort((a,b)=>a.localeCompare(b,'ko'));
+  const ab2=filtered.filter(e=>parseInt(e.annual)===100000&&e.annualType==='bank')
+    .map(e=>dispName(e)).sort((a,b)=>a.localeCompare(b,'ko'));
+  // 신규회원 annualType도 포함
+  const acFinal=[...new Set(ac2)];
+  const abFinal=[...new Set(ab2)];
+  const annualAllNames=[...new Set([...acFinal,...abFinal])].sort((a,b)=>a.localeCompare(b,'ko')); // dispName 포함
+
+  // ── 5) 월 회비 ──────────────────────────────────
+  const mCash=filtered.filter(e=>{
+    const r=String(e.monthly||'');
+    return r.endsWith('_현금')&&parseInt(r)>0;
+  }).map(e=>e.pureName||e.name).sort((a,b)=>a.localeCompare(b,'ko'));
+  const mBank=filtered.filter(e=>{
+    const r=String(e.monthly||'');
+    return r.endsWith('_통장')&&parseInt(r)>0;
+  }).map(e=>e.pureName||e.name).sort((a,b)=>a.localeCompare(b,'ko'));
+  const mCashAmt=mCash.length*50000;
+  const mBankAmt=mBank.length*50000;
+
+  // ── 6) 총 수입액 ────────────────────────────────
+  const totalIncome = execTotal
+    + (acFinal.length+abFinal.length)*100000
+    + (mCash.length+mBank.length)*50000;
+
+  // ── HTML 렌더링 ─────────────────────────────────
+  const divider='<div style="border-top:1.5px dashed #c8d8c0;margin:18px 0"></div>';
+  const sTitle=(t)=>`<div style="font-weight:700;color:#2E7D32;font-size:.88rem;margin-bottom:10px;display:flex;align-items:center;gap:6px"><span style="display:inline-block;width:4px;height:15px;background:#4CAF50;border-radius:2px"></span>${t}</div>`;
+  const nameTag=(n)=>`<span style="display:inline-block;background:#f0f7ee;border:1px solid #c8dfc0;border-radius:5px;padding:2px 8px;font-size:.78rem;color:#1B5E20;margin:2px 3px 2px 0">${n}</span>`;
+  const totalTag=(t)=>`<div style="margin-top:8px;font-size:.82rem;font-weight:700;color:#2E7D32">▶ ${t}</div>`;
+  const subTitle=(t)=>`<div style="font-size:.79rem;font-weight:700;color:#555;margin:8px 0 5px">${t}</div>`;
+
+  let html='';
+
+  // 2) 선회 동참 회원
+  html+=sTitle(`선회 동참 회원 <span style="color:#999;font-weight:400;font-size:.78rem">(참석 체크 기준)</span>`);
+  if(attendees.length){
+    html+=attendees.map(nameTag).join('');
+    html+=totalTag(`총 ${attendees.length}명`);
+  } else { html+='<span style="color:#bbb;font-size:.82rem">참석 입력 없음</span>'; }
+  html+=divider;
+
+  // 3) 임원 연회비
+  html+=sTitle('임원 연회비');
+  if(execList.length){
+    html+=execList.map(x=>`${nameTag(x.name)}<span style="font-size:.75rem;color:#0070C0;font-weight:700">${x.amt.toLocaleString('ko-KR')}원</span> `).join('  ');
+    html+=totalTag(`합계 : ${execTotal.toLocaleString('ko-KR')}원`);
+  } else { html+='<span style="color:#bbb;font-size:.82rem">내역 없음</span>'; }
+  html+=divider;
+
+  // 4) 회원 연회비
+  html+=sTitle('회원 연회비');
+  html+=subTitle(`🪙 현금 : ${acFinal.length}명 / ${(acFinal.length*100000).toLocaleString('ko-KR')}원`);
+  html+=acFinal.length ? acFinal.map(nameTag).join('') : '<span style="color:#bbb;font-size:.78rem">없음</span>';
+  html+=subTitle(`🏧 통장 : ${abFinal.length}명 / ${(abFinal.length*100000).toLocaleString('ko-KR')}원`);
+  html+=abFinal.length ? abFinal.map(nameTag).join('') : '<span style="color:#bbb;font-size:.78rem">없음</span>';
+  html+=divider;
+
+  // 5) 월 회비
+  html+=sTitle('월 동참비');
+  html+=subTitle(`🪙 현금 접수 : ${mCash.length}명 / ${mCashAmt.toLocaleString('ko-KR')}원`);
+  html+=mCash.length ? mCash.map(nameTag).join('') : '<span style="color:#bbb;font-size:.78rem">없음</span>';
+  html+=subTitle(`🏧 통장 송금 : ${mBank.length}명 / ${mBankAmt.toLocaleString('ko-KR')}원`);
+  html+=mBank.length ? mBank.map(nameTag).join('') : '<span style="color:#bbb;font-size:.78rem">없음</span>';
+  html+=divider;
+
+  // 6) 총 수입액
+  html+=`<div style="background:linear-gradient(135deg,#2E7D32,#4CAF50);color:#fff;border-radius:9px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-size:.9rem;font-weight:700">📊 총 수입액 <span style="font-size:.75rem;opacity:.8">(임원연회비 + 회원연회비 + 월동참비)</span></span>
+    <span style="font-size:1.2rem;font-weight:700">${totalIncome.toLocaleString('ko-KR')}원</span>
+  </div>`;
+  html+=divider;
+
+  // 7) 회원 연회비 납부 명단
+  html+=sTitle(`회원 연회비 납부 명단 <span style="color:#999;font-weight:400;font-size:.78rem">(현금+통장 합산)</span>`);
+  if(annualAllNames.length){
+    html+=annualAllNames.map(nameTag).join('');
+    html+=totalTag(`총 ${annualAllNames.length}명`);
+  } else { html+='<span style="color:#bbb;font-size:.82rem">내역 없음</span>'; }
+
+  sec.innerHTML=html;
+}
+
+function updateSummary(){
+  const n=entries.length;
+  const bank=entries.filter(e=>e.payType==='bank').reduce((s,e)=>s+(e.monthly||0)+(e.annual||0)+(e.exec||0)+(e.overdue||0),0);
+  const cash=entries.filter(e=>e.payType==='cash').reduce((s,e)=>s+(e.monthly||0)+(e.annual||0)+(e.exec||0)+(e.overdue||0),0);
+  const annual=entries.reduce((s,e)=>s+(e.annual||0),0);
+  const exec=entries.reduce((s,e)=>s+(e.exec||0),0);
+  const overdue=entries.reduce((s,e)=>s+(e.overdue||0),0);
+  document.getElementById('sc-total').textContent=n+'건';
+  document.getElementById('sc-bank').textContent=bank.toLocaleString('ko-KR')+'원';
+  document.getElementById('sc-cash').textContent=cash.toLocaleString('ko-KR')+'원';
+  document.getElementById('sc-annual').textContent=annual.toLocaleString('ko-KR')+'원';
+  document.getElementById('sc-exec').textContent=exec.toLocaleString('ko-KR')+'원';
+  document.getElementById('sc-overdue').textContent=overdue.toLocaleString('ko-KR')+'원';
+}
+
+
+function exportResultXLSX(){
+  // SheetJS(XLSX)를 CDN에서 로드해서 엑셀 생성
+  if(typeof XLSX==='undefined'){
+    const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload=()=>_doExportXLSX();
+    document.head.appendChild(s);
+  } else { _doExportXLSX(); }
+}
+
+function _doExportXLSX(){
+  const wb=XLSX.utils.book_new();
+  const filterMonth=parseInt(document.getElementById('month-filter')?.value||0);
+  const filtered=filterMonth?entries.filter(e=>e.month===filterMonth):entries;
+  const monthLabel=filterMonth?filterMonth+'월':'4월';
+
+  // ── 기존회원 시트 ──────────────────────────────────────
+  const existingRows=filtered.filter(e=>!e.isNew);
+  const eHeaders=['번호','법명(성명)',`${monthLabel}(참석)`,'연회비','전월미납금','입금','현금','연납'];
+  const eData=existingRows.map((e,i)=>{
+    const nm=(e.pureName||e.name)+(e.realname?`(${e.realname})`:'');
+    const mRaw=String(e.monthly||'');
+    const hasMonthly=parseInt(e.monthly)>0;
+    const isMonthlyBank=mRaw.endsWith('_통장')&&hasMonthly;
+    const isMonthlyCache=mRaw.endsWith('_현금')&&hasMonthly;
+    const isYeonnam=e.monthlyLabel==='연납함';
+    return [
+      i+1,
+      nm,
+      e.attend||'',
+      parseInt(e.annual)||0,
+      parseInt(e.overdue)||0,
+      isMonthlyBank?50000:'',
+      isMonthlyCache?50000:'',
+      isYeonnam?'연납함':'',
+    ];
+  });
+  const eSheet=XLSX.utils.aoa_to_sheet([
+    [`2026년 ${monthLabel} 불이선회 회비 입금 대장`,'','','','','','',''],
+    ['기존회원','','',`${monthLabel}`,'','','',''],
+    eHeaders,
+    ...eData,
+    ['합계','','',
+      `=SUM(D4:D${eData.length+3})`,
+      `=SUM(E4:E${eData.length+3})`,
+      `=SUM(F4:F${eData.length+3})`,
+      `=SUM(G4:G${eData.length+3})`,
+      ''],
+  ]);
+  // 열 너비
+  eSheet['!cols']=[{wch:6},{wch:18},{wch:8},{wch:12},{wch:12},{wch:10},{wch:10},{wch:10}];
+  // 병합
+  eSheet['!merges']=[{s:{r:0,c:0},e:{r:0,c:7}}];
+  XLSX.utils.book_append_sheet(wb, eSheet, '기존회원');
+
+  // ── 신규회원 시트 ──────────────────────────────────────
+  const newRows=filtered.filter(e=>e.isNew);
+  const nHeaders=['번호','법명','성명',`${monthLabel}(참석)`,'입금','현금'];
+  const nData=newRows.map((e,i)=>{
+    const mRaw=String(e.monthly||'');
+    const hasMonthly=parseInt(e.monthly)>0;
+    const isMonthlyBank=mRaw.endsWith('_통장')&&hasMonthly;
+    const isMonthlyCache=mRaw.endsWith('_현금')&&hasMonthly;
+    return [
+      i+1,
+      e.name||'',
+      e.realname||'',
+      e.attend||'',
+      isMonthlyBank?50000:'',
+      isMonthlyCache?50000:'',
+    ];
+  });
+  const nSheet=XLSX.utils.aoa_to_sheet([
+    [`2026년 ${monthLabel} 불이선회 신규회원`,'','','','',''],
+    ['신규회원','','',`${monthLabel}`,'',''],
+    nHeaders,
+    ...nData,
+    ['합계','','','',
+      `=SUM(E4:E${nData.length+3})`,
+      `=SUM(F4:F${nData.length+3})`],
+  ]);
+  nSheet['!cols']=[{wch:6},{wch:14},{wch:12},{wch:8},{wch:10},{wch:10}];
+  nSheet['!merges']=[{s:{r:0,c:0},e:{r:0,c:5}}];
+  XLSX.utils.book_append_sheet(wb, nSheet, '신규회원');
+
+  XLSX.writeFile(wb, `불이선회_입력결과_${monthLabel}_${today()}.xlsx`);
+  toast('결과 엑셀 다운로드 완료!','ok');
+}
+
+function exportCSV(){
+  if(!entries.length){toast('내보낼 데이터가 없습니다.','err');return;}
+  const BOM='\uFEFF';
+  const headers=['구분','월','법명','성명','지역','참석','납부유형','①월동참비(원)','②연회비(원)','③임원연회비(원)','④전월미납금(원)','비고'];
+  const rows=entries.map(e=>[e.isNew?'신규':'기존',e.month+'월',e.name,e.realname||'',e.region||'',e.attend||'',e.payType==='bank'?'통장입금':e.payType==='cash'?'현금':'',e.monthly||0,e.annual||0,e.exec||0,e.overdue||0,e.note||'']);
+  dl(BOM+[headers,...rows].map(r=>r.map(v=>`"${v}"`).join(',')).join('\n'),`불이선회_회비입금_${today()}.csv`);
+  toast('전체 CSV 다운로드 완료!','ok');
+}
+
+function exportNewCSV(){
+  const nw=entries.filter(e=>e.isNew);
+  if(!nw.length){toast('신규회원 내역이 없습니다.','err');return;}
+  const BOM='\uFEFF';
+  const headers=['법명','성명','지역','참석','월','납부유형','①월동참비(원)','②연회비(원)','③임원연회비(원)','④전월미납금(원)','비고'];
+  const rows=nw.map(e=>[e.name,e.realname||'',e.region||'',e.attend||'',e.month+'월',e.payType==='bank'?'통장입금':e.payType==='cash'?'현금':'',e.monthly||0,e.annual||0,e.exec||0,e.overdue||0,e.note||'']);
+  dl(BOM+[headers,...rows].map(r=>r.map(v=>`"${v}"`).join(',')).join('\n'),`불이선회_신규회원_${today()}.csv`);
+  toast('신규회원 CSV 완료!\n엑셀 동참자 하단에 붙여넣기 하세요.','ok');
+}
+
+function today(){const d=new Date();return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;}
+function dl(csv,fn){const b=new Blob([csv],{type:'text/csv;charset=utf-8;'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=fn;a.click();URL.revokeObjectURL(u);}
+
+// ═══════════════════════════════════════════════════════
+// 정산서 관련 함수
+// ═══════════════════════════════════════════════════════
+function getJungsanData(){
+  // 중복 법명 판별: pureName이 같은 entry가 2개 이상이면 display(name)를 사용
+  const nameCounts={};
+  entries.forEach(e=>{const pn=e.pureName||e.name; nameCounts[pn]=(nameCounts[pn]||0)+1;});
+  // display name: 동일 법명자는 법명(지역) 형태로
+  function dispName(e){
+    const pn=e.pureName||e.name;
+    const dn=e.name||''; // display는 e.name (법명/지역 포함)
+    // /지역 형식을 (지역) 형식으로 변환: 무량심/부산 → 무량심(부산)
+    if(dn.includes('/') && !dn.includes('회장') && !dn.includes('부회장') && !dn.includes('고문') && !dn.includes('명예')){
+      const parts=dn.split('/');
+      return parts[0]+'('+parts[1]+')';
+    }
+    return pn;
+  }
+  function dispNameOverdue(e){
+    return dispName(e)+'(전월)';
+  }
+
+  const filterMonth=parseInt(document.getElementById('month-filter')?.value||0);
+  const filtered=filterMonth?entries.filter(e=>e.month===filterMonth):entries;
+  const monthLabel=filterMonth?filterMonth+'월':'4월';  // 이번달 기준
+
+  // 선회 동참 회원
+  const attendees=[...new Set(
+    filtered.filter(e=>e.attend==='참석').map(e=>e.pureName||e.name)
+  )].sort((a,b)=>a.localeCompare(b,'ko'));
+
+  // 임원 연회비
+  const execList=filtered.filter(e=>parseInt(e.exec)>0)
+    .map(e=>({name:dispName(e),amt:parseInt(e.exec)||0}))
+    .sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  const execTotal=execList.reduce((s,x)=>s+x.amt,0);
+
+  // 회원 연회비
+  const acNames=filtered.filter(e=>parseInt(e.annual)===100000&&e.annualType==='cash')
+    .map(e=>e.pureName||e.name).sort((a,b)=>a.localeCompare(b,'ko'));
+  const abNames=filtered.filter(e=>parseInt(e.annual)===100000&&e.annualType==='bank')
+    .map(e=>e.pureName||e.name).sort((a,b)=>a.localeCompare(b,'ko'));
+  const annualAll=[...new Set([...acNames,...abNames])].sort((a,b)=>a.localeCompare(b,'ko'));
+
+  // 월 동참비
+  // 월동참비: 현금 납부자 (이름, 전월미납 여부 포함)
+  const mCashEntries=filtered.filter(e=>String(e.monthly||'').endsWith('_현금')&&parseInt(e.monthly)>0)
+    .sort((a,b)=>dispName(a).localeCompare(dispName(b),'ko'));
+  const mCashNames=[];
+  mCashEntries.forEach(e=>{
+    mCashNames.push(dispName(e));
+    if(parseInt(e.overdue)>0) mCashNames.push(dispNameOverdue(e));
+  });
+  // 월동참비: 통장 납부자
+  const mBankEntries=filtered.filter(e=>String(e.monthly||'').endsWith('_통장')&&parseInt(e.monthly)>0)
+    .sort((a,b)=>dispName(a).localeCompare(dispName(b),'ko'));
+  const mBankNames=[];
+  mBankEntries.forEach(e=>{
+    mBankNames.push(dispName(e));
+    if(parseInt(e.overdue)>0) mBankNames.push(dispNameOverdue(e));
+  });
+  const mCashAmt=mCashNames.length*50000;
+  const mBankAmt=mBankNames.length*50000;
+
+  const totalIncome=execTotal+(acNames.length+abNames.length)*100000+(mCashNames.length+mBankNames.length)*50000;
+
+  return {monthLabel,attendees,execList,execTotal,acNames,abNames,annualAll,mCashNames,mBankNames,mCashAmt,mBankAmt,totalIncome};
+}
+
+function chunkNames(arr,n=10){
+  const res=[];
+  for(let i=0;i<arr.length;i+=n) res.push(arr.slice(i,i+n));
+  return res;
+}
+
+function renderJungsan(){
+  const d=getJungsanData();
+  const body=document.getElementById('jungsan-body');
+  if(!body) return;
+
+  const row=(label,val,bold=false,indent=false)=>`
+    <tr>
+      <td style="padding:6px 10px ${indent?'6px 24px':'6px 10px'};font-size:.88rem;${bold?'font-weight:700;':''}color:#222;width:60%">${label}</td>
+      <td style="padding:6px 10px;font-size:.88rem;${bold?'font-weight:700;':''}color:#222;text-align:right;white-space:nowrap">${val}</td>
+    </tr>`;
+  const secHead=(t)=>`<tr><td colspan="2" style="padding:10px 10px 4px;font-weight:700;font-size:.9rem;color:#2E7D32;border-top:2px solid #c8e6c9">${t}</td></tr>`;
+  const nameRow=(label,names,amt)=>{
+    const chunks=chunkNames(names);
+    const nameStr=names.length?chunks.map(c=>c.join(', ')).join('<br>'):'—';
+    return `<tr>
+      <td style="padding:4px 10px 4px 22px;font-size:.83rem;color:#444;vertical-align:top">${label}<br><span style="color:#888;font-size:.78rem">${nameStr}</span></td>
+      <td style="padding:4px 10px;font-size:.88rem;font-weight:700;color:#222;text-align:right;vertical-align:top;white-space:nowrap">${amt.toLocaleString('ko-KR')}원</td>
+    </tr>`;
+  };
+
+  // 선회 동참 회원 청크
+  const attChunks=chunkNames(d.attendees);
+  const attRows=attChunks.length
+    ? attChunks.map(c=>`<tr><td colspan="2" style="padding:2px 10px 2px 22px;font-size:.83rem;color:#444">${c.join(', ')}</td></tr>`).join('')
+    : `<tr><td colspan="2" style="padding:2px 10px;color:#bbb;font-size:.83rem">없음</td></tr>`;
+
+  // 임원 연회비 상세
+  const execRows=d.execList.length
+    ? d.execList.map(x=>`<tr><td style="padding:2px 10px 2px 22px;font-size:.83rem;color:#444">${x.name}</td><td style="text-align:right;padding:2px 10px;font-size:.83rem;color:#444">${x.amt.toLocaleString('ko-KR')}원</td></tr>`).join('')
+    : `<tr><td colspan="2" style="padding:2px 10px;color:#bbb;font-size:.83rem">없음</td></tr>`;
+
+  // 연회비 납부 명단 청크
+  const annualChunks=chunkNames(d.annualAll);
+  const annualNameRow=annualChunks.length
+    ? annualChunks.map(c=>`<tr><td colspan="2" style="padding:2px 10px 2px 22px;font-size:.83rem;color:#444">${c.join(', ')}</td></tr>`).join('')
+    : `<tr><td colspan="2" style="padding:2px 10px;color:#bbb;font-size:.83rem">없음</td></tr>`;
+
+  body.innerHTML=`
+  <div style="text-align:center;margin-bottom:20px">
+    <div style="font-size:1.3rem;font-weight:700;color:#1B5E20">2026년 ${d.monthLabel} 불이선회</div>
+    <div style="font-size:.88rem;color:#888;margin-top:4px">${d.monthLabel} 불이선회 (선회참석 ${d.attendees.length}명)</div>
+  </div>
+
+  <table style="width:100%;border-collapse:collapse;border:1px solid #dde8d5;border-radius:8px;overflow:hidden">
+
+    ${secHead('▶ 선회 동참 회원')}
+    ${attRows}
+    <tr><td colspan="2" style="padding:3px 10px 3px 22px;font-size:.8rem;font-weight:700;color:#2E7D32">총 ${d.attendees.length}명</td></tr>
+
+    ${secHead('▶ 수입 내역')}
+
+    <tr><td colspan="2" style="padding:8px 10px 2px;font-weight:700;font-size:.85rem;color:#333;padding-left:14px">임원 연회비</td></tr>
+    ${execRows}
+    ${row('소계', d.execTotal.toLocaleString('ko-KR')+'원', true)}
+
+    <tr><td colspan="2" style="padding:8px 10px 2px;font-weight:700;font-size:.85rem;color:#333;padding-left:14px">회원 연회비</td></tr>
+    ${nameRow('🪙 현금 : '+d.acNames.length+'명', d.acNames, d.acNames.length*100000)}
+    ${nameRow('🏧 통장 : '+d.abNames.length+'명', d.abNames, d.abNames.length*100000)}
+    ${row('소계', ((d.acNames.length+d.abNames.length)*100000).toLocaleString('ko-KR')+'원', true)}
+
+    <tr><td colspan="2" style="padding:8px 10px 2px;font-weight:700;font-size:.85rem;color:#333;padding-left:14px">월 동참비</td></tr>
+    ${nameRow('🪙 현금 접수 : '+d.mCashNames.length+'명', d.mCashNames, d.mCashAmt)}
+    ${nameRow('🏧 통장 송금 : '+d.mBankNames.length+'명', d.mBankNames, d.mBankAmt)}
+    ${row('소계', (d.mCashAmt+d.mBankAmt).toLocaleString('ko-KR')+'원', true)}
+
+    <tr style="background:#2E7D32;color:#fff">
+      <td style="padding:11px 14px;font-size:.95rem;font-weight:700">📊 총 수입액</td>
+      <td style="padding:11px 14px;font-size:1.05rem;font-weight:700;text-align:right">${d.totalIncome.toLocaleString('ko-KR')}원</td>
+    </tr>
+
+    ${secHead('▶ 회원 연회비 납부 명단')}
+    <tr><td colspan="2" style="padding:2px 10px 2px 22px;font-size:.8rem;color:#888">${d.monthLabel} 납부 (현금+통장)</td></tr>
+    ${annualNameRow}
+    <tr><td colspan="2" style="padding:3px 10px 6px 22px;font-size:.8rem;font-weight:700;color:#2E7D32">총 ${d.annualAll.length}명</td></tr>
+
+  </table>`;
+}
+
+function printJungsan(){
+  renderJungsan();
+  const body=document.getElementById('jungsan-body');
+  if(!body) return;
+  const win=window.open('','_blank');
+  win.document.write(`<html><head><title>정산서</title>
+    <style>body{font-family:'나눔바른고딕','Malgun Gothic',sans-serif;padding:20px}
+    @media print{button{display:none}}</style></head>
+    <body>${body.innerHTML}</body></html>`);
+  win.document.close();
+  win.print();
+}
+
+function exportJungsan(){
+  const d=getJungsanData();
+  const BOM='\uFEFF';
+  const rows=[];
+  const L=(a,b='')=>rows.push([a,b]);
+  const SEP=()=>rows.push(['','']);
+
+  L(`2026년 ${d.monthLabel} 불이선회 정산서`);
+  L(`${d.monthLabel} 불이선회 (선회참석 ${d.attendees.length}명)`);
+  SEP();
+  L('▶ 선회 동참 회원');
+  chunkNames(d.attendees).forEach(c=>L(c.join(', ')));
+  L('총',d.attendees.length+'명');
+  SEP();
+  L('▶ 수입 내역');
+  L('임원 연회비');
+  d.execList.forEach(x=>L('  '+x.name, x.amt.toLocaleString('ko-KR')+'원'));
+  L('  소계',d.execTotal.toLocaleString('ko-KR')+'원');
+  SEP();
+  L('회원 연회비');
+  L(`  🪙 현금 : ${d.acNames.length}명`, (d.acNames.length*100000).toLocaleString('ko-KR')+'원');
+  chunkNames(d.acNames).forEach(c=>L('    '+c.join(', ')));
+  L(`  🏧 통장 : ${d.abNames.length}명`, (d.abNames.length*100000).toLocaleString('ko-KR')+'원');
+  chunkNames(d.abNames).forEach(c=>L('    '+c.join(', ')));
+  L('  소계',((d.acNames.length+d.abNames.length)*100000).toLocaleString('ko-KR')+'원');
+  SEP();
+  L('월 동참비');
+  L(`  🪙 현금 접수 : ${d.mCashNames.length}명`, d.mCashAmt.toLocaleString('ko-KR')+'원');
+  chunkNames(d.mCashNames).forEach(c=>L('    '+c.join(', ')));
+  L(`  🏧 통장 송금 : ${d.mBankNames.length}명`, d.mBankAmt.toLocaleString('ko-KR')+'원');
+  chunkNames(d.mBankNames).forEach(c=>L('    '+c.join(', ')));
+  L('  소계',(d.mCashAmt+d.mBankAmt).toLocaleString('ko-KR')+'원');
+  SEP();
+  L('📊 총 수입액', d.totalIncome.toLocaleString('ko-KR')+'원');
+  SEP();
+  L('▶ 회원 연회비 납부 명단');
+  L(`${d.monthLabel} 납부 (현금+통장 합산)`,'');
+  chunkNames(d.annualAll).forEach(c=>L(c.join(', ')));
+  L('총',d.annualAll.length+'명');
+
+  const csv=BOM+rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`불이선회_정산서_${d.monthLabel}_${today()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('정산서 CSV 다운로드 완료!','ok');
+}
+
+function toast(msg,type=''){const el=document.getElementById('toast');el.textContent=msg;el.className='toast show '+(type==='ok'?'ok':type==='err'?'err':'');setTimeout(()=>{el.className='toast';},3000);}
+</script>
+</body>
+</html>
